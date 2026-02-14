@@ -1,0 +1,35 @@
+{
+  "name": "@cce-fluxo/cli",
+  "version": "1.0.0",
+  "description": "CLI interna da coordenação de CCE",
+  "main": "index.js",
+  "bin": {
+    "cce": "dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cce-fluxo/cce-cli.git"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts",
+    "dev": "tsup src/index.ts --watch",
+    "prepublishOnly": "npm run build",
+    "testbuild": "npm run build && npm link"
+  },
+  "keywords": ["cce", "cli", "quality-gate", "lint", "test"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

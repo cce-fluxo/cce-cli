@@ -36,7 +36,7 @@ export const initCommand = new Command("init")
                 ? "yarn add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin"
                 : packageManager === "pnpm"
                 ? "pnpm add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin"
-                : "npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin";
+                : "npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin --legacy-peer-deps";
             
             execSync(eslintCmd, { stdio: "inherit" });
         } catch (error) {

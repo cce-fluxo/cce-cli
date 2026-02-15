@@ -16,7 +16,13 @@
     "prepublishOnly": "npm run build",
     "testbuild": "npm run build && npm link"
   },
-  "keywords": ["cce", "cli", "quality-gate", "lint", "test"],
+  "keywords": [
+    "cce",
+    "cli",
+    "quality-gate",
+    "lint",
+    "test"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module",

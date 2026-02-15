@@ -3,13 +3,19 @@ import { Command } from "commander";
 import { initCommand } from "./commands/init";
 import { doctorCommand } from "./commands/doctor";
 import { checkCommand } from "./commands/check";
+import { readFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const packageJson = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf-8"));
 const program = new Command();
 
 program
     .name("cce")
     .description("CLI oficial da coordenação de CCE")
-    .version("1.0.0");
+    .version(packageJson.version);
 
 program.addCommand(initCommand);
 program.addCommand(doctorCommand);

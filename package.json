@@ -1,6 +1,6 @@
 {
   "name": "@cce-fluxo/cli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "CLI interna da coordenação de CCE",
   "main": "index.js",
   "bin": {

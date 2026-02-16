@@ -1,9 +1,18 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { loadConfig } from "../config/config.js";
 
-const apiKey = process.env.GEMINI_API_KEY;
+const config = loadConfig();
+
+const apiKey =
+  process.env.GEMINI_API_KEY ||
+  config["api-key"];
 
 if (!apiKey) {
-  throw new Error("GEMINI_API_KEY não configurada.");
+  console.error("❌ API Key não encontrada.");
+  console.error("Use uma das opções:");
+  console.error("1) export GEMINI_API_KEY=sua_chave");
+  console.error("2) cce config set api-key SUA_CHAVE");
+  process.exit(1);
 }
 
 const genAI = new GoogleGenerativeAI(apiKey);

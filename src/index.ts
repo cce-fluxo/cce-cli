@@ -8,6 +8,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { aiTestCommand } from "./commands/aiTest";
 import { aiReviewCommand } from "./commands/aiReview";
+import { configCommand } from "./commands/config";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -24,5 +25,6 @@ program.addCommand(doctorCommand);
 program.addCommand(checkCommand);
 program.addCommand(aiTestCommand);
 program.addCommand(aiReviewCommand);
+program.addCommand(configCommand);
 
 program.parse();

@@ -9,7 +9,7 @@ export const aiTestCommand = new Command("ai:test")
     const changedFiles = execSync("git diff --name-only")
       .toString()
       .split("\n")
-      .filter(f => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+      .filter(f => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".spec.ts"));
 
     if (changedFiles.length === 0) {
       console.log("Nenhum arquivo TypeScript alterado.");

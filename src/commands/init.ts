@@ -44,14 +44,42 @@ export const initCommand = new Command("init")
             return;
         }
 
-        // Cria configuração do Jest
-        console.log("\n⚙️  Criando jest.config.js...");
-        const jestConfig = `module.exports = {
+        // Cria configuração do Jest (apenas se não existir)
+        const packageJson = fs.existsSync("package.json") 
+            ? JSON.parse(fs.readFileSync("package.json", "utf-8")) 
+            : {};
+        const hasJestInPackageJson = packageJson.jest !== undefined;
+        const hasJestConfigFile = fs.existsSync("jest.config.js") || fs.existsSync("jest.config.ts");
+
+        if (!hasJestInPackageJson && !hasJestConfigFile) {
+            console.log("\n⚙️  Criando jest.config.js...");
+            const jestConfig = `module.exports = {
   preset: 'ts-jest',
   testEnvironment: "node",
+  // Suporta tanto .test.ts quanto .spec.ts (padrão NestJS)
+  testMatch: [
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/test/**/*.ts"
+  ],
+  // Ignora diretórios comuns
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "/dist/",
+    "/.next/"
+  ],
+  // Cobertura de código
   collectCoverage: true,
   coverageDirectory: "coverage",
   coverageReporters: ["json", "json-summary", "lcov", "text"],
+  collectCoverageFrom: [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.test.ts",
+    "!src/**/*.module.ts",
+    "!src/main.ts",
+    "!src/**/index.ts"
+  ],
   coverageThreshold: {
     global: {
       branches: 70,
@@ -59,10 +87,17 @@ export const initCommand = new Command("init")
       lines: 70,
       statements: 70
     }
+  },
+  // Suporte a paths do tsconfig
+  moduleNameMapper: {
+    "^@/(.*)$": "<rootDir>/src/$1"
   }
 };
 `;
-        fs.writeFileSync("jest.config.js", jestConfig);
+            fs.writeFileSync("jest.config.js", jestConfig);
+        } else {
+            console.log("\n⚙️  Configuração do Jest já existe, pulando...");
+        }
 
         // Cria configuração do ESLint (novo formato flat config para ESLint v9+)
         console.log("⚙️  Criando eslint.config.js...");

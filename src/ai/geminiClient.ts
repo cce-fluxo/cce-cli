@@ -1,6 +1,11 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, GenerativeModel } from "@google/generative-ai";
 import { loadConfig } from "../config/config.js";
 
+/**
+ * Obtém a API Key do Gemini a partir de variável de ambiente ou arquivo de configuração.
+ * @returns A API Key configurada
+ * @throws Encerra o processo se a API Key não for encontrada
+ */
 function getApiKey(): string {
   const config = loadConfig();
   const apiKey = process.env.GEMINI_API_KEY || config["api-key"];
@@ -16,8 +21,28 @@ function getApiKey(): string {
   return apiKey;
 }
 
-const genAI = new GoogleGenerativeAI(getApiKey());
+/**
+ * Obtém o nome do modelo Gemini a partir de variável de ambiente ou arquivo de configuração.
+ * @returns O nome do modelo configurado ou o padrão "gemini-2.5-flash"
+ */
+function getModelName(): string {
+  const config = loadConfig();
+  return process.env.GEMINI_MODEL || config["model"] || "gemini-2.5-flash";
+}
 
-export const model = genAI.getGenerativeModel({
-  model: "gemini-2.5-flash", // ou "gemini-2.5-pro" para uma versão mais avançada
-});
+let modelInstance: GenerativeModel | null = null;
+
+/**
+ * Obtém uma instância do modelo Gemini (singleton).
+ * A instância é criada apenas na primeira chamada e reutilizada nas próximas.
+ * @returns Instância do modelo generativo do Gemini
+ */
+export function getModel(): GenerativeModel {
+  if (!modelInstance) {
+    const genAI = new GoogleGenerativeAI(getApiKey());
+    modelInstance = genAI.getGenerativeModel({
+      model: getModelName()
+    });
+  }
+  return modelInstance;
+}

@@ -1,12 +1,18 @@
-import { model } from "./geminiClient.js";
+import { getModel } from "./geminiClient.js";
 
-interface ReviewResult {
+export interface ReviewResult {
   summary: string;
   issues: string[];
   suggestions: string[];
   severity: "low" | "medium" | "high";
 }
 
+/**
+ * Analisa um diff Git usando IA e retorna uma revisão estruturada.
+ * @param diff - String contendo o diff Git a ser analisado
+ * @returns Promise com o resultado da análise estruturado
+ * @throws Error se o diff estiver vazio
+ */
 export async function reviewCode(diff: string): Promise<ReviewResult> {
   if (!diff || diff.trim().length === 0) {
     throw new Error("Diff vazio fornecido");
@@ -42,7 +48,7 @@ Responda APENAS com o JSON válido, sem marcadores de código.
 `;
 
   try {
-    const result = await model.generateContent(prompt);
+    const result = await getModel().generateContent(prompt);
     const response = await result.response;
     let text = response.text();
 

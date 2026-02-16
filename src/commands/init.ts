@@ -70,14 +70,14 @@ export const initCommand = new Command("init")
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/', 'dist/', 'coverage/', '*.config.js'],
+    ignores: ['node_modules/', 'dist/', 'coverage/', '*.config.js', 'src/generated/**', '.next/**', 'out/**'],
   },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', }],
     },
   }
 );

@@ -33,10 +33,10 @@ export const initCommand = new Command("init")
         console.log("\n📥 Instalando ESLint e dependências...");
         try {
             const eslintCmd = packageManager === "yarn"
-                ? "yarn add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin"
+                ? "yarn add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin typescript-eslint"
                 : packageManager === "pnpm"
-                ? "pnpm add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin"
-                : "npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin --legacy-peer-deps";
+                ? "pnpm add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin typescript-eslint"
+                : "npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin typescript-eslint --legacy-peer-deps";
             
             execSync(eslintCmd, { stdio: "inherit" });
         } catch (error) {
@@ -64,30 +64,35 @@ export const initCommand = new Command("init")
 `;
         fs.writeFileSync("jest.config.js", jestConfig);
 
-        // Cria configuração do ESLint
-        console.log("⚙️  Criando .eslintrc.json...");
-        const eslintConfig = {
-            parser: "@typescript-eslint/parser",
-            extends: ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
-            parserOptions: {
-                ecmaVersion: 2020,
-                sourceType: "module"
-            },
-            rules: {
-                "@typescript-eslint/no-explicit-any": "warn",
-                "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }]
-            }
-        };
-        fs.writeFileSync(".eslintrc.json", JSON.stringify(eslintConfig, null, 2));
+        // Cria configuração do ESLint (novo formato flat config para ESLint v9+)
+        console.log("⚙️  Criando eslint.config.js...");
+        const eslintConfig = `import tseslint from 'typescript-eslint';
 
-        // Cria .eslintignore
-        console.log("⚙️  Criando .eslintignore...");
-        const eslintIgnore = `node_modules/
-dist/
-coverage/
-*.config.js
+export default tseslint.config(
+  {
+    ignores: ['node_modules/', 'dist/', 'coverage/', '*.config.js'],
+  },
+  ...tseslint.configs.recommended,
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  }
+);
 `;
-        fs.writeFileSync(".eslintignore", eslintIgnore);
+        fs.writeFileSync("eslint.config.js", eslintConfig);
+
+        // Remove arquivos antigos se existirem
+        if (fs.existsSync(".eslintrc.json")) {
+            fs.unlinkSync(".eslintrc.json");
+            console.log("🗑️  Removido .eslintrc.json (formato antigo)");
+        }
+        if (fs.existsSync(".eslintignore")) {
+            fs.unlinkSync(".eslintignore");
+            console.log("🗑️  Removido .eslintignore (formato antigo)");
+        }
 
         // Atualiza package.json com scripts
         console.log("⚙️  Atualizando package.json...");
@@ -95,8 +100,8 @@ coverage/
             const packageJson = JSON.parse(fs.readFileSync("package.json", "utf-8"));
             packageJson.scripts = packageJson.scripts || {};
             packageJson.scripts.test = "jest";
-            packageJson.scripts.lint = "eslint . --ext .ts,.tsx";
-            packageJson.scripts["lint:fix"] = "eslint . --ext .ts,.tsx --fix";
+            packageJson.scripts.lint = "eslint . --cache";
+            packageJson.scripts["lint:fix"] = "eslint . --cache --fix";
             
             // Adiciona script de build se não existir
             if (!packageJson.scripts.build) {

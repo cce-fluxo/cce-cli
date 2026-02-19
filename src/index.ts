@@ -9,6 +9,9 @@ import { fileURLToPath } from "url";
 import { aiTestCommand } from "./commands/aiTest";
 import { aiReviewCommand } from "./commands/aiReview";
 import { configCommand } from "./commands/config";
+import { preCommitCommand } from "./commands/preCommit";
+import { reportCommand } from "./commands/report";
+import { upgradeCommand } from "./commands/upgrade";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -26,5 +29,8 @@ program.addCommand(checkCommand);
 program.addCommand(aiTestCommand);
 program.addCommand(aiReviewCommand);
 program.addCommand(configCommand);
+program.addCommand(preCommitCommand);
+program.addCommand(reportCommand);
+program.addCommand(upgradeCommand);
 
 program.parse();

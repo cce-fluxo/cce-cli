@@ -73,6 +73,26 @@ cce config set model gemini-1.5-pro
 
 ## 📋 Comandos
 
+### `cce init`
+
+Inicializa o projeto com as configurações padrão da CCE (Jest, ESLint, CI, etc.).
+
+```bash
+cce init                  # Configuração genérica
+cce init --preset nest    # NestJS + Prisma
+cce init --preset next    # Next.js
+cce init --preset expo    # Expo (React Native)
+```
+
+**Presets disponíveis:**
+
+| Preset | Build | Testes | Jest Env | Extras |
+|--------|-------|--------|----------|--------|
+| *(genérico)* | `tsc` | `.test.ts` | `node` | — |
+| `nest` | `nest build` | `.spec.ts` | `node` | `prisma generate` no CI |
+| `next` | `next build` | `.test.tsx` | `jsdom` | `@testing-library/react` |
+| `expo` | `expo export` | `.test.tsx` | `jsdom` | `@testing-library/react-native`, `jest-expo` |
+
 ### `cce doctor`
 
 Verifica se o ambiente de desenvolvimento está configurado corretamente.
@@ -81,20 +101,43 @@ Verifica se o ambiente de desenvolvimento está configurado corretamente.
 cce doctor
 ```
 
-### `cce init`
-
-Inicializa o projeto com as configurações padrão da CCE (Jest, ESLint, etc.).
-
-```bash
-cce init
-```
-
 ### `cce check`
 
 Executa o Quality Gate completo: lint, build, testes e coverage.
 
 ```bash
 cce check
+```
+
+### `cce pre-commit`
+
+Configura [Husky](https://typicode.github.io/husky/) para rodar `cce check` automaticamente antes de cada commit.
+
+```bash
+cce pre-commit
+```
+
+Após rodar, todo `git commit` passará pelo Quality Gate automaticamente. Se falhar, o commit é bloqueado.
+
+### `cce report`
+
+Gera um relatório de saúde do projeto no terminal.
+
+```bash
+cce report
+```
+
+**Exibe:**
+- 📊 Coverage com barras visuais por métrica (lines, branches, functions, statements)
+- 📁 Arquivos sem teste correspondente (`.test.ts` ou `.spec.ts`)
+- 🔍 Quantidade de erros e warnings do ESLint
+
+### `cce upgrade`
+
+Atualiza a CCE CLI para a versão mais recente.
+
+```bash
+cce upgrade
 ```
 
 ### `cce ai:review`
@@ -140,10 +183,11 @@ cce config get api-key            # Exibe valor configurado
 
 ## 🔧 O que o `cce init` configura?
 
-- ✅ **Jest** - Framework de testes (suporta `.test.ts` e `.spec.ts`)
+- ✅ **Jest** - Framework de testes (customizado por preset)
 - ✅ **ESLint v9+** - Linter com flat config para TypeScript
 - ✅ **Coverage** - Configurado para mínimo de 70%
-- ✅ **Scripts** - Adiciona `test`, `lint` e `lint:fix` ao package.json
+- ✅ **Scripts** - Adiciona `test`, `lint`, `lint:fix` e `build` ao package.json
+- ✅ **CI/CD** - Gera `.github/workflows/ci.yml` com Quality Gate automatizado
 
 ## 📊 Quality Gate
 
@@ -153,6 +197,21 @@ O comando `cce check` valida:
 2. **Build** - Compila o projeto TypeScript
 3. **Testes** - Executa todos os testes
 4. **Coverage** - Garante mínimo de 70% de cobertura
+
+O comando `cce enforce` adiciona regras de CI:
+
+1. **Coverage** - Verifica se está acima de 70%
+2. **Testes obrigatórios** - Todo arquivo `.ts` alterado em `src/` precisa de teste correspondente (ignora DTOs, modules, entities, etc.)
+
+## 🔄 CI/CD com GitHub Actions
+
+O `cce init` gera automaticamente um workflow em `.github/workflows/ci.yml` que:
+
+1. Instala a `@cce-fluxo/cli` via GitHub Packages
+2. Roda `cce check` (lint → build → test → coverage)
+3. Roda `cce enforce` (coverage + verifica testes)
+
+> **⚠️ Importante:** Configure o secret `GH_PACKAGES_TOKEN` nas Settings → Secrets do repositório no GitHub para o CI conseguir instalar a CLI.
 
 ## 🛠️ Desenvolvimento
 

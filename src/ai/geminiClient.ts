@@ -46,3 +46,29 @@ export function getModel(): GenerativeModel {
   }
   return modelInstance;
 }
+
+/**
+ * Obtém o nome do modelo de embedding a partir de variável de ambiente ou config.
+ * @returns O nome do modelo ou o padrão "gemini-embedding-001"
+ */
+function getEmbeddingModelName(): string {
+  const config = loadConfig();
+  return process.env.GEMINI_EMBEDDING_MODEL || config["embedding-model"] || "gemini-embedding-001";
+}
+
+let embeddingModelInstance: GenerativeModel | null = null;
+
+/**
+ * Obtém uma instância do modelo de embedding do Gemini (singleton).
+ * Usa a mesma API key da geração, mas um modelo diferente (gemini-embedding-001).
+ * @returns Instância do modelo de embedding
+ */
+export function getEmbeddingModel(): GenerativeModel {
+  if (!embeddingModelInstance) {
+    const genAI = new GoogleGenerativeAI(getApiKey());
+    embeddingModelInstance = genAI.getGenerativeModel({
+      model: getEmbeddingModelName()
+    });
+  }
+  return embeddingModelInstance;
+}

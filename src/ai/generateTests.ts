@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getModel } from "./geminiClient.js";
+import { getFormattedRagContext } from "./ragService.js";
 
 // ═══════════════════════════════════════════════════════
 // TYPES
@@ -1041,7 +1042,11 @@ export async function generateTestForFile(filePath: string) {
     console.log(`🗄️  Prisma v${ctx.prisma.version ?? "?"} — ${ctx.prisma.models.length} models, ${ctx.prisma.enums.length} enums`);
   }
 
-  const prompt = buildPrompt(filePath, fileName, code, ctx, importPathForTest);
+  const ragContext = await getFormattedRagContext(`padrões de testes e mocks para ${ctx.framework} e ${ctx.fileType}`, 3);
+  let prompt = buildPrompt(filePath, fileName, code, ctx, importPathForTest);
+  if (ragContext) {
+    prompt = `${ragContext}\n\n${prompt}`;
+  }
 
   try {
     const result = await getModel().generateContent(prompt);

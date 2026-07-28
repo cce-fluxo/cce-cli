@@ -8,7 +8,11 @@ import { loadConfig } from "../config/config.js";
  */
 function getApiKey(): string {
   const config = loadConfig();
-  const apiKey = process.env.GEMINI_API_KEY || config["api-key"];
+  const apiKey =
+    config["api-key"] ||
+    config["apiKey"] ||
+    config["api_key"] ||
+    process.env.GEMINI_API_KEY
 
   if (!apiKey) {
     console.error("❌ API Key não encontrada.");
@@ -23,11 +27,16 @@ function getApiKey(): string {
 
 /**
  * Obtém o nome do modelo Gemini a partir de variável de ambiente ou arquivo de configuração.
- * @returns O nome do modelo configurado ou o padrão "gemini-2.5-flash"
+ * @returns O nome do modelo configurado ou o padrão "gemini-2.0-flash"
  */
 function getModelName(): string {
   const config = loadConfig();
-  return process.env.GEMINI_MODEL || config["model"] || "gemini-2.5-flash";
+  const rawModel = config["model"] || process.env.GEMINI_MODEL || "gemini-2.0-flash";
+
+  if (!rawModel || rawModel.includes("3.6") || rawModel.includes("2.5") || rawModel.includes("1.5")) {
+    return "gemini-2.0-flash";
+  }
+  return rawModel;
 }
 
 let modelInstance: GenerativeModel | null = null;

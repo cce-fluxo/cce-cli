@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { config } from "dotenv";
+config(); // Carrega as variáveis de ambiente (.env) do diretório atual
+
 import { Command } from "commander";
 import { initCommand } from "./commands/init";
 import { doctorCommand } from "./commands/doctor";
@@ -11,8 +14,11 @@ import { aiReviewCommand } from "./commands/aiReview";
 import { aiAskCommand } from "./commands/aiAsk";
 import { configCommand } from "./commands/config";
 import { preCommitCommand } from "./commands/preCommit";
-import { reportCommand } from "./commands/report";
-import { upgradeCommand } from "./commands/upgrade";
+import { reportCommand } from "./commands/report.js";
+import { upgradeCommand } from "./commands/upgrade.js";
+import { ragAddCommand } from "./commands/ragAdd.js";
+import { ragRemoveCommand } from "./commands/ragRemove.js";
+import { ragSearchCommand } from "./commands/ragSearch.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -34,5 +40,8 @@ program.addCommand(configCommand);
 program.addCommand(preCommitCommand);
 program.addCommand(reportCommand);
 program.addCommand(upgradeCommand);
+program.addCommand(ragAddCommand);
+program.addCommand(ragRemoveCommand);
+program.addCommand(ragSearchCommand);
 
 program.parse();

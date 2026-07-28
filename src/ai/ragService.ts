@@ -89,9 +89,10 @@ export async function searchCceKnowledge(
 
 /**
   Retorna o contexto formatado em Markdown para inclusão em prompts de IA.
+  Filtra por relevância mínima (threshold) para garantir qualidade no prompt.
  */
-export async function getFormattedRagContext(query: string, topK: number = 3): Promise<string> {
-  const chunks = await searchCceKnowledge(query, topK);
+export async function getFormattedRagContext(query: string, topK: number = 3, threshold: number = 0.45): Promise<string> {
+  const chunks = await searchCceKnowledge(query, topK, threshold);
   if (chunks.length === 0) return "";
 
   const formatted = chunks

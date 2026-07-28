@@ -19,6 +19,7 @@ import { upgradeCommand } from "./commands/upgrade.js";
 import { ragAddCommand } from "./commands/ragAdd.js";
 import { ragRemoveCommand } from "./commands/ragRemove.js";
 import { ragSearchCommand } from "./commands/ragSearch.js";
+import { aiAnalyzeCommand } from "./commands/aiAnalyze.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,5 +44,6 @@ program.addCommand(upgradeCommand);
 program.addCommand(ragAddCommand);
 program.addCommand(ragRemoveCommand);
 program.addCommand(ragSearchCommand);
+program.addCommand(aiAnalyzeCommand);
 
 program.parse();

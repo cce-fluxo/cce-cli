@@ -1,4 +1,4 @@
-import { getModel } from "./geminiClient.js";
+import { generateContentWithRetry, handleGeminiError } from "./geminiClient.js";
 import { getFormattedRagContext, searchCceKnowledge } from "./ragService.js";
 
 export interface AskRagResult {
@@ -40,7 +40,7 @@ INSTRUÇÕES DE RESPOSTA:
 `;
 
   try {
-    const result = await getModel().generateContent(prompt);
+    const result = await generateContentWithRetry(prompt);
     const response = await result.response;
     const answer = response.text();
 
@@ -54,15 +54,6 @@ INSTRUÇÕES DE RESPOSTA:
       })),
     };
   } catch (error: any) {
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes("429") || msg.includes("Quota exceeded")) {
-      throw new Error(
-        `Cota da API Key do Gemini excedida.\n` +
-        `💡 Para utilizar sua própria API Key do Gemini, execute:\n` +
-        `   cce config set api-key SUA_CHAVE_AQUI\n` +
-        `   ou: export GEMINI_API_KEY="SUA_CHAVE_AQUI"`
-      );
-    }
-    throw new Error(`Erro ao consultar RAG CCE com Gemini: ${msg}`);
+    throw handleGeminiError(error, "Erro ao consultar RAG CCE com Gemini");
   }
 }

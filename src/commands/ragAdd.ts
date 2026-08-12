@@ -29,7 +29,6 @@ export const ragAddCommand = new Command("rag:add")
       
       const content = await editor({
         message: "Conteúdo da diretriz (Markdown):",
-        waitForUseEmptyAnswers: true,
         validate: (val) => val.trim().length > 10 || "O conteúdo deve ser detalhado (mínimo de 10 caracteres)."
       });
 

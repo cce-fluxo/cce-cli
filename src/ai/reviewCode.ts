@@ -1,4 +1,4 @@
-import { getModel } from "./geminiClient.js";
+import { getModel, generateContentWithRetry, handleGeminiError } from "./geminiClient.js";
 import { getFormattedRagContext } from "./ragService.js";
 
 export interface ReviewResult {
@@ -31,7 +31,7 @@ ${code.substring(0, 3000)}
 `;
 
   try {
-    const result = await getModel().generateContent(prompt);
+    const result = await generateContentWithRetry(prompt, { jsonMode: true });
     const response = await result.response;
     let text = response.text().replace(/```json\n?/g, "").replace(/```\n?$/g, "").trim();
     return JSON.parse(text);
@@ -96,7 +96,7 @@ Responda APENAS com o JSON válido, sem marcadores de código adicionais.
 `;
 
   try {
-    const result = await getModel().generateContent(prompt);
+    const result = await generateContentWithRetry(prompt, { jsonMode: true });
     const response = await result.response;
     let text = response.text();
 
@@ -115,16 +115,7 @@ Responda APENAS com o JSON válido, sem marcadores de código adicionais.
       };
     }
   } catch (error: any) {
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes("429") || msg.includes("Quota exceeded")) {
-      throw new Error(
-        `Cota da API Key do Gemini excedida.\n` +
-        `💡 Para utilizar sua própria API Key do Gemini, execute:\n` +
-        `   cce config set api-key SUA_CHAVE_AQUI\n` +
-        `   ou: export GEMINI_API_KEY="SUA_CHAVE_AQUI"`
-      );
-    }
-    throw new Error(`Erro ao revisar código com RAG CCE: ${msg}`);
+    throw handleGeminiError(error, "Erro ao revisar código com RAG CCE");
   }
 }
 
@@ -181,7 +172,7 @@ Responda APENAS com o JSON válido, sem marcadores de código adicionais.
 `;
 
   try {
-    const result = await getModel().generateContent(prompt);
+    const result = await generateContentWithRetry(prompt, { jsonMode: true });
     const response = await result.response;
     let text = response.text();
 
@@ -200,15 +191,6 @@ Responda APENAS com o JSON válido, sem marcadores de código adicionais.
       };
     }
   } catch (error: any) {
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes("429") || msg.includes("Quota exceeded")) {
-      throw new Error(
-        `Cota da API Key do Gemini excedida.\n` +
-        `💡 Para utilizar sua própria API Key do Gemini, execute:\n` +
-        `   cce config set api-key SUA_CHAVE_AQUI\n` +
-        `   ou: export GEMINI_API_KEY="SUA_CHAVE_AQUI"`
-      );
-    }
-    throw new Error(`Erro ao analisar arquivo com RAG CCE: ${msg}`);
+    throw handleGeminiError(error, "Erro ao analisar arquivo com RAG CCE");
   }
 }

@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { getModel } from "./geminiClient.js";
+import { getModel, generateContentWithRetry, handleGeminiError } from "./geminiClient.js";
 import { getFormattedRagContext } from "./ragService.js";
 
 // ═══════════════════════════════════════════════════════
@@ -1049,7 +1049,7 @@ export async function generateTestForFile(filePath: string) {
   }
 
   try {
-    const result = await getModel().generateContent(prompt);
+    const result = await generateContentWithRetry(prompt);
     const response = await result.response;
     let text = response.text();
 
@@ -1078,8 +1078,6 @@ export async function generateTestForFile(filePath: string) {
 
     return finalTestPath;
   } catch (error) {
-    throw new Error(
-      `Erro ao gerar testes: ${error instanceof Error ? error.message : String(error)}`
-    );
+    throw handleGeminiError(error, "Erro ao gerar testes");
   }
 }

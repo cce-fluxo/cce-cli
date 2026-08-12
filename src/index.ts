@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { config } from "dotenv";
-config(); // Carrega as variáveis de ambiente (.env) do diretório atual
+// quiet: o banner do dotenv iria para o stdout e quebraria a saída --json dos comandos
+config({ quiet: true }); // Carrega as variáveis de ambiente (.env) do diretório atual
 
 import { Command } from "commander";
 import { initCommand } from "./commands/init";
@@ -20,6 +21,10 @@ import { ragAddCommand } from "./commands/ragAdd.js";
 import { ragRemoveCommand } from "./commands/ragRemove.js";
 import { ragSearchCommand } from "./commands/ragSearch.js";
 import { aiAnalyzeCommand } from "./commands/aiAnalyze.js";
+import { funcAddCommand } from "./commands/funcAdd.js";
+import { funcListCommand } from "./commands/funcList.js";
+import { funcRemoveCommand } from "./commands/funcRemove.js";
+import { funcionalidadeCommand } from "./commands/funcionalidade.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,5 +50,9 @@ program.addCommand(ragAddCommand);
 program.addCommand(ragRemoveCommand);
 program.addCommand(ragSearchCommand);
 program.addCommand(aiAnalyzeCommand);
+program.addCommand(funcAddCommand);
+program.addCommand(funcListCommand);
+program.addCommand(funcRemoveCommand);
+program.addCommand(funcionalidadeCommand);
 
 program.parse();

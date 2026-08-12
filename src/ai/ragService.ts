@@ -4,6 +4,11 @@ import { pipeline } from "@xenova/transformers";
 let supabaseInstance: SupabaseClient | null = null;
 let embeddingPipeline: any = null;
 
+/** Bucket vetorial compartilhado pelas bases de conhecimento da CCE. */
+export const VECTOR_BUCKET = "ragpadronizacao";
+/** Índice das diretrizes técnicas (práticas de CCE). */
+const RAG_INDEX = "ragacceurance";
+
 export interface RagChunk {
   id: number;
   key?: string;
@@ -28,12 +33,29 @@ function getSupabaseClient(): SupabaseClient {
 /**
   Gera o embedding de 384 dimensões para o texto usando o modelo 'all-MiniLM-L6-v2'.
  */
-async function generateEmbedding(text: string): Promise<number[]> {
+export async function generateEmbedding(text: string): Promise<number[]> {
   if (!embeddingPipeline) {
     embeddingPipeline = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
   }
   const output = await embeddingPipeline(text, { pooling: "mean", normalize: true });
   return Array.from(output.data);
+}
+
+/**
+  Retorna o escopo do Vector Bucket (Storage) do Supabase, usado para operações de índice.
+  @param bucket - Nome do bucket vetorial
+ */
+export function getVectorBucket(bucket: string): any {
+  return (getSupabaseClient().storage as any).vectors.from(bucket);
+}
+
+/**
+  Retorna o índice do Vector Bucket (Storage) do Supabase.
+  @param bucket - Nome do bucket vetorial
+  @param index - Nome do índice dentro do bucket
+ */
+export function getVectorIndex(bucket: string, index: string): any {
+  return getVectorBucket(bucket).index(index);
 }
 
 /**
@@ -49,10 +71,9 @@ export async function searchCceKnowledge(
 ): Promise<RagChunk[]> {
   try {
     const embedding = await generateEmbedding(query);
-    const client = getSupabaseClient();
 
     // Consultando no Vector Bucket (Storage)
-    const index = (client.storage as any).vectors.from("ragpadronizacao").index("ragacceurance");
+    const index = getVectorIndex(VECTOR_BUCKET, RAG_INDEX);
 
     const { data, error } = await index.queryVectors({
       queryVector: { float32: embedding },
@@ -115,13 +136,12 @@ export async function getFormattedRagContext(query: string, topK: number = 3, th
 export async function insertRagDocument(title: string, level: number, content: string): Promise<boolean> {
   try {
     const embedding = await generateEmbedding(content);
-    const client = getSupabaseClient();
 
     // Sanitiza o título para ser usado como key
     const safeKey = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
     // Inserindo no Vector Bucket (Storage)
-    const index = (client.storage as any).vectors.from("ragpadronizacao").index("ragacceurance");
+    const index = getVectorIndex(VECTOR_BUCKET, RAG_INDEX);
 
     const { error } = await index.putVectors({
       vectors: [{
@@ -149,8 +169,7 @@ export async function insertRagDocument(title: string, level: number, content: s
  */
 export async function deleteRagDocument(key: string): Promise<boolean> {
   try {
-    const client = getSupabaseClient();
-    const index = (client.storage as any).vectors.from("ragpadronizacao").index("ragacceurance");
+    const index = getVectorIndex(VECTOR_BUCKET, RAG_INDEX);
 
     const { error } = await index.deleteVectors({ keys: [key] });
 

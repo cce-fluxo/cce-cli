@@ -47,7 +47,7 @@ cce --version
 
 ## ⚙️ Configuração da IA
 
-Para usar os comandos de IA (`ai:review` e `ai:test`), configure sua API Key do Gemini:
+Para usar os comandos de IA (`ai:review`, `ai:test` e `funcionalidade`), configure sua API Key do Gemini:
 
 ```bash
 cce config set api-key SUA_CHAVE_GEMINI
@@ -170,6 +170,122 @@ cce ai:test --run  # Gera e executa os testes
 - Lê o schema Prisma para gerar mocks corretos
 - Usa arquivos de teste existentes como referência de estilo
 - Inclui contexto de DTOs e interfaces importadas
+
+### `cce funcionalidade`
+
+Pergunta como uma funcionalidade já foi implementada em projetos anteriores da CCE. Retorna **o projeto**, **um resumo de como foi feito** e **o link da documentação no Notion**.
+
+```bash
+cce funcionalidade "como fazer pagamento online com pagbank?"
+cce func "como ler qr code no app?"          # alias curto
+cce funcionalidade "..." --json               # saída estruturada
+```
+
+**Saída:**
+
+```
+PROJETO  Dev Makers
+O QUE    API da PagSeguro
+
+COMO FOI FEITO
+──────────────────────────────────────────
+  (resumo gerado pela IA a partir da doc)
+──────────────────────────────────────────
+
+DOCUMENTAÇÃO
+  1. API da PagSeguro 62%
+     Dev Makers
+     https://www.notion.so/...
+```
+
+**Como funciona:** a pergunta vira um embedding, a busca vetorial traz os 4 documentos mais próximos e o Gemini **relê todos** e escolhe qual responde de fato — a ordem da similaridade sozinha erra com frequência.
+
+> Se nenhum documento responder à pergunta, a CLI diz explicitamente que **não há documentação** e mostra o que chegou perto. Ela nunca responde por conhecimento próprio do modelo: só afirma o que a CCE documentou.
+
+### `cce func:add`
+
+Adiciona uma funcionalidade de projeto antigo à base vetorial. Tem dois modos.
+
+**Interativo** (para uso humano):
+
+```bash
+cce func:add
+```
+
+Pergunta projeto, título, link do Notion, tags (texto livre, separadas por vírgula) e abre um editor para colar o conteúdo em Markdown.
+
+**Via arquivo** (para uso por agente ou script):
+
+```bash
+cce func:add --from-json funcionalidades.json
+cce func:add --from-json funcionalidades.json --dry-run   # valida, não grava
+cce func:add --from-json funcionalidades.json --json      # saída em JSON
+```
+
+O arquivo aceita **um objeto ou um array**:
+
+```json
+[
+  {
+    "titulo": "API da PagSeguro",
+    "projeto": "Dev Makers",
+    "notionUrl": "https://www.notion.so/...",
+    "tags": ["Pagamento online"],
+    "repoFront": "https://github.com/...",
+    "repoBack": "https://github.com/...",
+    "conteudo": "# Markdown da seção inteira..."
+  }
+]
+```
+
+| Campo | Obrigatório | Observação |
+|---|---|---|
+| `titulo` | ✅ | |
+| `projeto` | ✅ | |
+| `notionUrl` | ✅ | Precisa ser `http(s)` — é o link devolvido na consulta |
+| `conteudo` | ✅ | Markdown, mínimo de 20 caracteres |
+| `tags` | — | Texto livre. Tags fora do vocabulário do Notion geram **aviso**, nunca erro |
+| `repoFront` / `repoBack` | — | |
+
+**Detalhes importantes:**
+
+- **Arquivo em vez de argumento** porque o conteúdo é Markdown com aspas, crases e quebras de linha — inviável passar pela linha de comando.
+- **Chunking automático:** o conteúdo é fatiado em ~900 caracteres com 150 de sobreposição, quebrando em limites de linha. O modelo de embedding corta em ~256 tokens, então documentos longos sem chunking entrariam quase vazios no vetor.
+- **Idempotente:** a chave é determinística (`func-<projeto>-<titulo>-<n>`). Re-postar a mesma funcionalidade **sobrescreve** em vez de duplicar, e chunks órfãos da versão anterior são apagados se o conteúdo encolher.
+- Sai com código ≠ 0 em qualquer falha.
+
+### `cce func:list`
+
+Lista o que já foi gravado, agrupado por projeto.
+
+```bash
+cce func:list
+cce func:list --json    # para auditoria antes de re-postar
+```
+
+### `cce func:remove`
+
+Remove uma funcionalidade da base. Interativo: lista o que existe, você seleciona e confirma.
+
+```bash
+cce func:remove
+cce func:rm       # alias
+```
+
+## 🧩 Ingestão a partir do Notion
+
+A CLI **não fala com o Notion**. Quem lê as páginas é um agente (Claude Code com o MCP do Notion), que monta o JSON e chama `cce func:add --from-json`. Por isso o comando POST tem modo não-interativo e saída em `--json`: sem isso o agente travaria no prompt.
+
+O fluxo é:
+
+1. O agente abre o database **Projetos** → *Funcionalidades de projetos antigos* no Notion.
+2. Quebra o corpo da página por seção, uma funcionalidade por bloco.
+3. Monta o JSON com `titulo`, `projeto`, `notionUrl`, `tags`, repositórios e o Markdown.
+4. Roda `cce func:add --from-json arquivo.json --json` e confere o resultado.
+
+> **Índice separado:** as funcionalidades vivem no índice `funcionalidades`, não no `ragacceurance` das diretrizes. Misturar faria um tutorial de PagSeguro aparecer como "diretriz da CCE" dentro do prompt do `cce ai:analyze`. O bucket é o mesmo (`ragpadronizacao`) — toda busca é feita no escopo do índice, então não há vazamento entre os dois acervos.
+
+> **⚠️ Credenciais:** os comandos de funcionalidade precisam de `SUPABASE_URL` e `SUPABASE_KEY` no `.env`. Rodando fora da pasta do projeto sem essas variáveis, a busca retorna vazio em vez de erro — se `cce func:list` disser que a base está vazia, verifique o `.env` antes de suspeitar da base.
 
 ### `cce config`
 
